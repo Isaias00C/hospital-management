@@ -5,7 +5,7 @@ API em **FastAPI** que recebe os dados do formulário, executa o modelo de machi
 ## Responsabilidades
 
 - Validar a entrada com Pydantic (tipos, limites e valores permitidos).
-- Converter os campos do formulário para o formato do modelo e calcular os campos derivados.
+- Converter os campos do formulário para o formato do modelo (renomear campos e criar a flag de primeira internação).
 - Carregar o modelo **uma única vez**, na inicialização, e reutilizá-lo nas requisições.
 - Configurar o CORS para aceitar requisições do frontend.
 
@@ -34,30 +34,28 @@ backend/
 
 ### Entrada (`POST /api/v1/predict/readmission-30d`)
 
-33 campos (os nomes e limites seguem `ml/CONTRATO_INTEGRACAO.md`). Valores inválidos retornam `422`.
+5 campos, todos obrigatórios (modelo enxuto v2.0, ver `ml/SELECAO_VARIAVEIS.md`). Valores inválidos retornam `422`.
 
 ```json
 {
-  "age": 72, "gender": "M", "charlson_comorbidity_index": 3, "bmi": 28.5,
-  "smoker_status": "Former", "socioeconomic_tier": "Middle",
-  "residential_zone": "Urban", "marital_status": "Married",
-  "encounter_type": "Emergency", "admission_urgency": "Urgent",
-  "department": "Cardiology", "length_of_stay_days": 5, "revisit_count": 2,
-  "days_since_last_discharge": 45,
-  "systolic_bp": 138, "diastolic_bp": 82, "heart_rate": 88,
-  "respiratory_rate": 18, "temperature": 36.8, "spo2": 95, "glucose": 112,
-  "creatinine": 1.2, "hemoglobin": 13.4, "wbc_count": 7.8,
-  "disease_category": "Cardiovascular", "disease_severity": "Moderate",
-  "num_medications": 6, "num_therapeutic_classes": 4,
-  "has_high_risk_med": 1, "has_anticoagulant": 1, "has_insulin": 0,
-  "has_diuretic": 1, "has_beta_blocker": 1, "has_ace_arb": 1
+  "age": 72,
+  "charlson_comorbidity_index": 3,
+  "encounter_type": "Emergency",
+  "disease_severity": "Moderate",
+  "is_first_admission": false
 }
 ```
 
-- `charlson_comorbidity_index` é **opcional**: o modelo atual não o utiliza.
-- `days_since_last_discharge` aceita `null` (primeira internação).
-- Campos fora do contrato são rejeitados.
-- O backend calcula sozinho `is_elderly`, `los_category`, `first_admission_flag` e `polypharmacy_flag`, e renomeia `bmi` → `baseline_bmi` e `days_since_last_discharge` → `days_since_last_discharge_filled` (`null` vira `-1`).
+| Campo | Tipo | Valores aceitos |
+|-------|------|-----------------|
+| `age` | inteiro | 0–110 |
+| `charlson_comorbidity_index` | inteiro | 0–15 |
+| `encounter_type` | texto | `Emergency`, `Inpatient`, `Outpatient` |
+| `disease_severity` | texto | `Mild`, `Moderate`, `Severe`, `Critical` |
+| `is_first_admission` | booleano | `true`, `false` |
+
+- Campos fora do contrato (inclusive os do formulário antigo, como `bmi` ou `department`) são rejeitados com `422`.
+- O backend renomeia `charlson_comorbidity_index` → `baseline_charlson_comorbidity_index` e converte `is_first_admission` na flag `first_admission_flag` (0/1) usada no treino.
 
 ### Saída
 

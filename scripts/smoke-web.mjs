@@ -56,8 +56,7 @@ const preflight = await request(endpoint, {
 });
 checkCors(preflight, frontend);
 
-const { is_first_admission: firstAdmission, ...payload } = INITIAL_FORM_DATA;
-if (firstAdmission) payload.days_since_last_discharge = null;
+const payload = INITIAL_FORM_DATA;
 const prediction = await request(endpoint, {
   method: 'POST',
   headers: { Origin: frontend, 'Content-Type': 'application/json' },

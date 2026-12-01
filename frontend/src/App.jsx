@@ -1,20 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Navbar from './components/Navbar';
-import TabsNavigation from './components/TabsNavigation';
-import DemographicsSection from './components/DemographicsSection';
-import EncounterSection from './components/EncounterSection';
-import ClinicalSection from './components/ClinicalSection';
-import MedicationsSection from './components/MedicationsSection';
+import AssessmentFields from './components/AssessmentFields';
 import ResultCard from './components/ResultCard';
 import ModelInfoModal from './components/ModelInfoModal';
 import ReadmissionWindow from './components/ReadmissionWindow';
 import { AssessmentHero, AssessmentGuide } from './components/AssessmentLanding';
 import { ExampleCases, ExampleCaseDialog } from './components/ExampleCases';
 import { checkBackendHealth, requestPrediction } from './services/api';
-import { getFieldTab, validateForm } from './constants/validation';
+import { validateForm } from './constants/validation';
 import { EMPTY_FORM_DATA } from './constants/fields';
 import {
-  ChevronLeft,
   ChevronRight,
   Loader2,
   AlertCircle,
@@ -24,7 +19,6 @@ import {
 } from 'lucide-react';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState(1);
   const [formData, setFormData] = useState(EMPTY_FORM_DATA);
   const [assessmentStarted, setAssessmentStarted] = useState(false);
   const [errors, setErrors] = useState({});
@@ -38,9 +32,7 @@ export default function App() {
   const [fieldToFocus, setFieldToFocus] = useState(null);
   const prediction = useRef(null);
   const healthCheck = useRef(null);
-  const formBody = useRef(null);
   const caseDialog = useRef(null);
-  const focusStep = useRef(false);
   const [assessmentFocus, setAssessmentFocus] = useState(0);
 
   useEffect(() => {
@@ -52,18 +44,6 @@ export default function App() {
   const openAssessment = () => {
     setAssessmentStarted(true);
     setAssessmentFocus((request) => request + 1);
-  };
-
-  useEffect(() => {
-    if (!focusStep.current) return;
-    focusStep.current = false;
-    formBody.current?.querySelector('h2')?.focus();
-  }, [activeTab]);
-
-  const goToStep = (step) => {
-    if (step === activeTab) return;
-    focusStep.current = true;
-    setActiveTab(step);
   };
 
   useEffect(() => {
@@ -101,13 +81,8 @@ export default function App() {
 
   const showFieldErrors = (nextErrors) => {
     setErrors(nextErrors);
-    const field = Object.keys(nextErrors)
-      .filter((key) => getFieldTab(key))
-      .sort((first, second) => getFieldTab(first) - getFieldTab(second))[0];
-    if (field) {
-      setActiveTab(getFieldTab(field));
-      setFieldToFocus({ id: field });
-    }
+    const field = Object.keys(nextErrors)[0];
+    if (field) setFieldToFocus({ id: field });
   };
 
   const handleChange = (field, value) => {
@@ -133,7 +108,6 @@ export default function App() {
     setFormData(preset.data);
     openAssessment();
     setErrors({});
-    setActiveTab(1);
   };
 
   const handleReset = () => {
@@ -141,19 +115,6 @@ export default function App() {
     setFormData(EMPTY_FORM_DATA);
     openAssessment();
     setErrors({});
-    setActiveTab(1);
-  };
-
-  const handleContinue = () => {
-    const stepErrors = Object.fromEntries(
-      Object.entries(validateForm(formData)).filter(([field]) => getFieldTab(field) === activeTab)
-    );
-    if (Object.keys(stepErrors).length) {
-      showFieldErrors(stepErrors);
-      return;
-    }
-    setErrors({});
-    goToStep(activeTab + 1);
   };
 
   const handleSubmit = async (event) => {
@@ -175,48 +136,10 @@ export default function App() {
     // Constrói payload de acordo com os tipos esperados pelo Pydantic
     const payload = {
       age: Number(formData.age),
-      gender: formData.gender,
-      charlson_comorbidity_index:
-        formData.charlson_comorbidity_index !== null &&
-        formData.charlson_comorbidity_index !== ''
-          ? Number(formData.charlson_comorbidity_index)
-          : null,
-      bmi: Number(formData.bmi),
-      smoker_status: formData.smoker_status,
-      socioeconomic_tier: formData.socioeconomic_tier,
-      residential_zone: formData.residential_zone,
-      marital_status: formData.marital_status,
-
+      charlson_comorbidity_index: Number(formData.charlson_comorbidity_index),
       encounter_type: formData.encounter_type,
-      admission_urgency: formData.admission_urgency,
-      department: formData.department,
-      length_of_stay_days: Number(formData.length_of_stay_days),
-      revisit_count: Number(formData.revisit_count),
-      days_since_last_discharge: formData.is_first_admission
-        ? null
-        : Number(formData.days_since_last_discharge),
-
-      systolic_bp: Number(formData.systolic_bp),
-      diastolic_bp: Number(formData.diastolic_bp),
-      heart_rate: Number(formData.heart_rate),
-      respiratory_rate: Number(formData.respiratory_rate),
-      temperature: Number(formData.temperature),
-      spo2: Number(formData.spo2),
-      glucose: Number(formData.glucose),
-      creatinine: Number(formData.creatinine),
-      hemoglobin: Number(formData.hemoglobin),
-      wbc_count: Number(formData.wbc_count),
-      disease_category: formData.disease_category,
       disease_severity: formData.disease_severity,
-
-      num_medications: Number(formData.num_medications),
-      num_therapeutic_classes: Number(formData.num_therapeutic_classes),
-      has_high_risk_med: Number(formData.has_high_risk_med),
-      has_anticoagulant: Number(formData.has_anticoagulant),
-      has_insulin: Number(formData.has_insulin),
-      has_diuretic: Number(formData.has_diuretic),
-      has_beta_blocker: Number(formData.has_beta_blocker),
-      has_ace_arb: Number(formData.has_ace_arb),
+      is_first_admission: formData.is_first_admission,
     };
 
     const res = await requestPrediction(payload, controller.signal, () => {
@@ -236,7 +159,7 @@ export default function App() {
         const fieldErrors = {};
         for (const detail of res.details) {
           const field = detail.loc?.[1];
-          if (getFieldTab(field)) fieldErrors[field] = 'Revise o valor deste campo.';
+          if (field in formData) fieldErrors[field] = 'Revise o valor deste campo.';
         }
         showFieldErrors(fieldErrors);
       }
@@ -307,37 +230,19 @@ export default function App() {
                 </div>
               ) : (
                 <form className="assessment-form print:hidden" onSubmit={handleSubmit} noValidate aria-busy={loading}>
-                  <TabsNavigation activeTab={activeTab} onSelectTab={goToStep} />
-                  <div className="form-body" data-step={activeTab} ref={formBody}>
-                    <p className="step-caption">Etapa {activeTab} de 4</p>
-                    <div key={activeTab} className="step-content">
-                      {activeTab === 1 && <DemographicsSection formData={formData} onChange={handleChange} errors={errors} />}
-                      {activeTab === 2 && <EncounterSection formData={formData} onChange={handleChange} errors={errors} />}
-                      {activeTab === 3 && <ClinicalSection formData={formData} onChange={handleChange} errors={errors} />}
-                      {activeTab === 4 && <MedicationsSection formData={formData} onChange={handleChange} errors={errors} />}
+                  <div className="form-body">
+                    <div className="step-content">
+                      <AssessmentFields formData={formData} onChange={handleChange} errors={errors} />
                     </div>
                   </div>
 
                   <div className="form-actions">
-                    {activeTab === 1 ? (
-                      <button type="button" className="button-secondary" onClick={handleReset}>
-                        <RotateCcw size={16} aria-hidden="true" /> Limpar formulário
-                      </button>
-                    ) : (
-                      <button type="button" className="button-secondary" onClick={() => goToStep(activeTab - 1)}>
-                        <ChevronLeft size={18} aria-hidden="true" /> Voltar
-                      </button>
-                    )}
-
-                    {activeTab < 4 ? (
-                      <button type="button" className="button-primary" onClick={handleContinue}>
-                        Continuar <ChevronRight size={18} aria-hidden="true" />
-                      </button>
-                    ) : (
-                      <button type="submit" className="button-primary" disabled={loading}>
-                        {loading ? <><Loader2 size={17} className="animate-spin" aria-hidden="true" /> Calculando…</> : 'Calcular risco'}
-                      </button>
-                    )}
+                    <button type="button" className="button-secondary" onClick={handleReset}>
+                      <RotateCcw size={16} aria-hidden="true" /> Limpar formulário
+                    </button>
+                    <button type="submit" className="button-primary" disabled={loading}>
+                      {loading ? <><Loader2 size={17} className="animate-spin" aria-hidden="true" /> Calculando…</> : 'Calcular risco'}
+                    </button>
                   </div>
                 </form>
               )}

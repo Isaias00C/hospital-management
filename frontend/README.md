@@ -6,16 +6,12 @@ Aplicação web desenvolvida em **React 18** com **Vite** e **Tailwind CSS**, es
 
 ## 🚀 Funcionalidades & Design Implementados
 
-- **Formulário Clínico em 4 Etapas (Abas):**
-  1. **Demografia & Perfil:** Idade, Sexo biológico, Índice de Comorbidade de Charlson (CCI), IMC, Tabagismo, Nível Socioeconômico, Zona Residencial e Estado Civil (com flag automática de paciente idoso $\ge 65$).
-  2. **Internação & Fluxo:** Tipo de atendimento, Urgência da admissão, Departamento hospitalar, Tempo de internação (com categoria de permanência em tempo real), Revisitas anteriores e controle de primeira internação vs. dias desde a última alta.
-  3. **Estado Clínico & Labs:** Categoria e gravidade diagnóstica, Sinais Vitais (Pressão Arterial Sistólica/Diastólica, Frequência Cardíaca, Frequência Respiratória, Temperatura, SpO₂) e Exames Laboratoriais na alta (Glicose, Creatinina, Hemoglobina, Leucócitos/WBC).
-  4. **Prescrições & Medicamentos:** Contagem total de fármacos (alerta de polifarmácia $\ge 5$), classes terapêuticas e seleção interativa de alertas farmacológicos (Medicação de alto risco, Anticoagulante, Insulina, Diuréticos, Betabloqueadores, IECA/BRA).
+- **Formulário enxuto (5 campos, etapa única):** Idade (com aviso automático de pessoa idosa $\ge 65$), Índice de Comorbidade de Charlson (CCI), Tipo de atendimento, Gravidade do quadro e "É a primeira internação?". São as 5 variáveis escolhidas por seleção forward (ver `ml/SELECAO_VARIAVEIS.md`); o formulário anterior tinha 34 campos em 4 etapas.
 
 - **Casos de Teste Rápidos (Presets em 1 Clique):**
-  - *Paciente Idoso Crítico (Alto Risco)* — 74 anos, ICC descompensada, polifarmácia e anticoagulante.
-  - *Paciente Jovem Eletivo (Baixo Risco)* — 32 anos, procedimento ortopédico, primeira internação.
-  - *Paciente Clínico Médio (Risco Moderado)* — 55 anos, infecção respiratória tratada.
+  - *Paciente Idoso Crítico (Alto Risco)* — 74 anos, Charlson 4, emergência, quadro grave, internação anterior.
+  - *Paciente Jovem Eletivo (Baixo Risco)* — 32 anos, sem comorbidades, quadro leve, primeira internação.
+  - *Paciente Clínico Médio (Risco Moderado)* — 55 anos, Charlson 4, emergência, quadro leve, internação anterior.
 
 - **Painel de Resultados Clínicos:**
   - Badge visual de alto impacto (Alto Risco em carmim/âmbar vs. Baixo Risco em verde esmeralda).

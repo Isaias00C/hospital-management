@@ -20,12 +20,11 @@ export default function ResultCard({ result, formData, onReset }) {
   const factors = [];
   if (formData.age >= 65) factors.push(formData.age + ' anos');
   if (formData.charlson_comorbidity_index >= 3) factors.push('Charlson: ' + formData.charlson_comorbidity_index);
-  if (formData.num_medications >= 5) factors.push('Polifarmácia: ' + formData.num_medications + ' fármacos');
-  if (formData.has_high_risk_med === 1) factors.push('Medicação de alto risco');
-  if (formData.has_anticoagulant === 1) factors.push('Terapia anticoagulante');
-  if (formData.revisit_count > 0) factors.push('Revisitas anteriores: ' + formData.revisit_count);
-  if (formData.spo2 < 95) factors.push('SpO₂: ' + formData.spo2 + '%');
-  if (formData.creatinine > 1.3) factors.push('Creatinina: ' + formData.creatinine + ' mg/dL');
+  if (formData.disease_severity === 'Severe' || formData.disease_severity === 'Critical') {
+    factors.push('Quadro ' + (formData.disease_severity === 'Severe' ? 'grave' : 'crítico'));
+  }
+  if (formData.encounter_type === 'Emergency') factors.push('Atendimento de emergência');
+  if (formData.is_first_admission === false) factors.push('Internação anterior registrada');
 
   return (
     <section className="result-panel" id="resultado-clinico" tabIndex={-1} aria-labelledby="result-title">
