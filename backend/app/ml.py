@@ -11,8 +11,7 @@ import pandas as pd
 
 from app.schemas import ReadmissionRequest, ReadmissionResponse
 
-# Colunas na ordem do treino (ml/treino_enxuto.py). Usada como fallback quando o
-# pipeline não expõe `feature_names_in_`.
+# Colunas na ordem do treino (ml/treino_enxuto.py); exigidas no artefato.
 MODEL_COLUMNS = [
     "age",
     "baseline_charlson_comorbidity_index",
@@ -31,7 +30,15 @@ def load_model(path: Path):
     """Carrega o pipeline treinado. Levanta FileNotFoundError se não existir."""
     if not path.is_file():
         raise FileNotFoundError(f"Modelo não encontrado em {path}")
-    return joblib.load(path)
+    model = joblib.load(path)
+    columns = list(getattr(model, "feature_names_in_", []))
+    classes = list(getattr(model, "classes_", []))
+    if columns != MODEL_COLUMNS or classes != [0, 1] or not hasattr(model, "predict_proba"):
+        raise ValueError(
+            "Artefato incompatível com o contrato v2.0: "
+            f"colunas={columns}, classes={classes}"
+        )
+    return model
 
 
 def build_features(req: ReadmissionRequest) -> dict:
@@ -45,33 +52,22 @@ def build_features(req: ReadmissionRequest) -> dict:
 
 def build_dataframe(req: ReadmissionRequest, model) -> pd.DataFrame:
     """Monta o DataFrame de uma linha com as colunas na ordem que o modelo espera."""
-    columns = list(getattr(model, "feature_names_in_", MODEL_COLUMNS))
-    # reindex garante a ordem das colunas; os imputers do pipeline tratam NaN.
-    return pd.DataFrame([build_features(req)]).reindex(columns=columns)
+    columns = list(model.feature_names_in_)
+    return pd.DataFrame([build_features(req)], columns=columns)
 
 
 def recommendation(predicted_class: int, risk_score: int) -> str:
+    """Texto descritivo; mantém o campo da resposta sem sugerir conduta clínica."""
     if predicted_class == 1:
-        if risk_score >= 80:
-            return (
-                "ALTO RISCO CRÍTICO: Agendar follow-up em 48h + telemonitoramento "
-                "contínuo + reconciliação medicamentosa + avaliação de suporte social"
-            )
-        if risk_score >= 60:
-            return (
-                "ALTO RISCO: Agendar follow-up em 7 dias + telemonitoramento diário "
-                "+ reconciliação medicamentosa com farmacêutico"
-            )
         return (
-            "RISCO MODERADO: Agendar follow-up em 14 dias + orientação de sinais de "
-            "alarme + revisão de medicações de alto risco"
+            "O protótipo classificou esta entrada como alto risco de readmissão em até "
+            "30 dias. A estimativa foi produzida para demonstração acadêmica e não "
+            "define acompanhamento ou tratamento."
         )
-    if risk_score >= 40:
-        return (
-            "RISCO BAIXO-MODERADO: Orientação padrão de alta + sinais de alarme + "
-            "contato se piora em 72h"
-        )
-    return "BAIXO RISCO: Alta padrão com orientações de rotina"
+    return (
+        "O protótipo classificou esta entrada como baixo risco de readmissão em até "
+        "30 dias. Isso não exclui readmissão nem determina acompanhamento ou tratamento."
+    )
 
 
 def predict(model, req: ReadmissionRequest, model_version: str) -> ReadmissionResponse:

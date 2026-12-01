@@ -6,7 +6,8 @@ Uso (na pasta ml/, depois de ter selecao_variaveis.py ao lado):
 Protocolo:
   - mesmo split do notebook 02 (80/20 estratificado, random_state=42);
   - a escolha das variáveis usa SÓ o treino (AUC-ROC em CV de 5 folds);
-  - o teste (20%) é usado apenas no fim, para reportar o resultado de cada tamanho.
+  - o tamanho é escolhido pela melhor AUC média de CV no treino;
+  - o teste (20%) é usado uma vez, após a escolha.
 Candidatas: as variáveis "de formulário". Ficam de fora as derivadas/duplicadas
 (is_elderly, los_category, polypharmacy_flag, num_therapeutic_classes), porque
 repetem outra variável ou são constantes neste dataset.
@@ -49,28 +50,28 @@ def main(data_dir: Path):
     Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, stratify=y,
                                           random_state=sv.RANDOM_STATE)
 
-    auc_f, f1_f = teste(Xtr, ytr, Xte, yte, sv.ALL_FEATURES)
-    print(f"Modelo completo (38) no teste: AUC={auc_f:.4f}  F1-macro={f1_f:.4f}\n")
-
     escolhidas, linhas = [], []
     for passo in range(1, MAX_PASSOS + 1):
         melhor = max((c for c in CANDIDATAS if c not in escolhidas),
                      key=lambda c: cv_auc(Xtr, ytr, escolhidas + [c]))
         escolhidas.append(melhor)
         a_cv = cv_auc(Xtr, ytr, escolhidas)
-        a_te, f_te = teste(Xtr, ytr, Xte, yte, escolhidas)
         linhas.append({"k": passo, "adicionada": melhor, "auc_cv_treino": a_cv,
-                       "auc_teste": a_te, "f1_macro_teste": f_te})
-        print(f"{passo:2d}  +{melhor:38s} CV={a_cv:.4f}  teste: AUC={a_te:.4f} F1={f_te:.4f}",
+                       "features": ",".join(escolhidas)})
+        print(f"{passo:2d}  +{melhor:38s} CV={a_cv:.4f}",
               flush=True)
 
     df = pd.DataFrame(linhas)
+    melhor_passo = int(df.loc[df.auc_cv_treino.idxmax(), "k"])
+    finais = escolhidas[:melhor_passo]
+    auc_teste, f1_teste = teste(Xtr, ytr, Xte, yte, finais)
+    print(f"Escolhidas por CV ({melhor_passo}): {finais}")
+    print(f"Teste final: AUC={auc_teste:.4f} F1-macro={f1_teste:.4f}")
     df.to_csv(out / "forward.csv", index=False, float_format="%.4f")
 
     plt.figure(figsize=(7, 4))
     plt.plot(df.k, df.auc_cv_treino, marker="o", label="CV no treino")
-    plt.plot(df.k, df.auc_teste, marker="s", label="teste (20%)")
-    plt.axhline(auc_f, color="gray", ls="--", label="modelo completo (teste)")
+    plt.axvline(melhor_passo, color="gray", ls="--", label="tamanho escolhido")
     plt.xlabel("Número de variáveis (seleção forward)")
     plt.ylabel("AUC-ROC")
     plt.legend()

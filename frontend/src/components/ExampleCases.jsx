@@ -12,7 +12,7 @@ function CaseOptions({ onSelect, formData, detailed = false }) {
           onClick={() => onSelect(preset)}
         >
           <span>
-            <strong>{preset.title.split(' (')[0]}</strong>
+            <strong>{preset.title}</strong>
             {detailed && <span className="case-description">{preset.description}</span>}
           </span>
           <ArrowRight size={16} aria-hidden="true" />

@@ -1,40 +1,24 @@
-import { Activity, Info, RefreshCw } from 'lucide-react';
+import { Activity, BookOpen, Moon, Sun } from 'lucide-react';
 
-const labels = {
-  ok: 'API conectada',
-  checking: 'Verificando API',
-  degraded: 'Modelo indisponível',
-  offline: 'API offline',
-};
-
-export default function Navbar({ backendStatus, onRefreshHealth, onOpenModelInfo }) {
+export default function Navbar({ theme, onToggleTheme, onOpenModelInfo }) {
+  const dark = theme === 'dark';
   return (
     <header className="app-header print:hidden">
+      <a className="skip-link" href="#avaliacao">Ir para a avaliação</a>
       <div className="app-header-inner">
         <a className="brand" href="#topo" aria-label="HospPredict, início">
-          <span className="brand-icon"><Activity size={22} aria-hidden="true" /></span>
+          <span className="brand-icon"><Activity size={21} aria-hidden="true" /></span>
           <span>HospPredict</span>
         </a>
-        <nav className="site-nav" aria-label="Navegação principal">
-          <a href="#avaliacao">Avaliação</a>
-          <a href="#como-funciona">Como funciona</a>
-        </nav>
         <div className="header-actions">
-          <div className="api-indicator">
-            <span role="status" className="api-label" data-status={backendStatus}>{labels[backendStatus]}</span>
-            <button
-              type="button"
-              className="icon-action"
-              aria-label="Verificar conexão da API"
-              title="Verificar conexão da API"
-              onClick={onRefreshHealth}
-              disabled={backendStatus === 'checking'}
-            >
-              <RefreshCw size={15} aria-hidden="true" />
-            </button>
-          </div>
-          <button type="button" className="model-action" onClick={onOpenModelInfo} aria-label="Sobre o modelo">
-            <Info size={17} aria-hidden="true" /> <span>Sobre o modelo</span>
+          <button type="button" className="theme-action" onClick={onToggleTheme}
+            aria-label={dark ? 'Ativar modo claro' : 'Ativar modo escuro'}
+            aria-pressed={dark} title={dark ? 'Ativar modo claro' : 'Ativar modo escuro'}>
+            {dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+            <span>{dark ? 'Modo claro' : 'Modo escuro'}</span>
+          </button>
+          <button type="button" className="model-action" onClick={onOpenModelInfo}>
+            <BookOpen size={17} aria-hidden="true" /> <span>Metodologia</span>
           </button>
         </div>
       </div>
