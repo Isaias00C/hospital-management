@@ -2,6 +2,8 @@
 
 Pasta de **exploração dos dados, treino e avaliação** do modelo. Ela não é executada em produção: o que vai para o backend é apenas o modelo exportado (`modelo_nb.joblib`).
 
+> **Versão atual (v2.0):** o artefato distribuído usa cinco entradas e 11 colunas após pré-processamento. As seções abaixo documentam principalmente a análise histórica de 38 variáveis. Para o modelo atual, consulte [SELECAO_VARIAVEIS.md](SELECAO_VARIAVEIS.md), o [contrato da API](../CONTRATO.md) e as pendências de reprodução registradas no final do relatório de seleção.
+
 ---
 
 ## Responsabilidades
@@ -154,7 +156,7 @@ python -c "import sklearn; print(sklearn.__version__)"  # requirements.txt fixa 
 
 - [x] `ml/notebooks/01_exploracao.ipynb` — EDA completa, joins, feature engineering, justificativas
 - [x] `ml/notebooks/02_treino.ipynb` — Pipeline, treino, avaliação, exportação, limitações
-- [ ] `backend/model/modelo_nb.joblib` — Pipeline completo (preprocess + GaussianNB) — **ainda não versionado**; gerar rodando `02_treino.ipynb`
+- [x] `backend/model/modelo_nb.joblib` — Artefato v2.0 distribuído com cinco entradas; sua reprodução depende dos CSVs originais e de `treino_enxuto.py`. O notebook `02_treino.ipynb` documenta a versão histórica de 38 entradas.
 - [x] `ml/teste_carregamento.py` — Teste standalone (caminho do modelo a conferir)
 - [x] `ml/CONTRATO.md` — 38 campos documentados com tipos, ranges, saída JSON
 - [x] `ml/README.md` — Decisões, versões, como rodar, limitações
