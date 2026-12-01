@@ -75,7 +75,26 @@ ENXUTO = [
 # --------------------------------------------------------------------------- #
 # 1. Base final (mesmo feature engineering dos notebooks)
 # --------------------------------------------------------------------------- #
-def carregar_base(data_dir: Path) -> tuple[pd.DataFrame, pd.Series]:
+def carregar_base(data_dir: Path, excluir_obitos: bool = True) -> tuple[pd.DataFrame, pd.Series]:
+    """Base final: X (38 variáveis) e y (`readmission_30d`).
+
+    Por padrão exclui as internações com óbito hospitalar (~10%). Quem morre na
+    internação não tem como ser readmitido, mas aparece com `readmission_30d = 0`;
+    mantê-los ensina ao modelo que gravidade extrema "protege" contra readmissão
+    (88% das internações Inpatient/Critical terminam em óbito). A previsão só faz
+    sentido para quem recebe alta vivo. Ver ml/MELHORIA_MODELO.md.
+    """
+    X, y, _ = carregar_base_com_pacientes(data_dir, excluir_obitos)
+    return X, y
+
+
+def carregar_base_com_pacientes(
+    data_dir: Path, excluir_obitos: bool = True
+) -> tuple[pd.DataFrame, pd.Series, pd.Series]:
+    """Igual a `carregar_base`, mas também devolve o `patient_id` de cada linha.
+
+    Usado para separar os folds da validação cruzada por paciente.
+    """
     patients = pd.read_csv(data_dir / "patients.csv")
     visits = pd.read_csv(data_dir / "visits_encounters.csv")
     clinical = pd.read_csv(data_dir / "clinical_details.csv")
@@ -131,11 +150,13 @@ def carregar_base(data_dir: Path) -> tuple[pd.DataFrame, pd.Series]:
     df = (v.merge(p[p_cols], on="patient_id", how="left", validate="m:1")
            .merge(clin, on="encounter_id", how="left", validate="1:1")
            .merge(ph_agg, on="encounter_id", how="left", validate="1:1"))
+    if excluir_obitos:
+        df = df[df["in_hospital_mortality"] == 0].reset_index(drop=True)
     y = df["readmission_30d"].astype(int)
     X = df[ALL_FEATURES].copy()
     for c in CATEGORICAL:  # trata tudo que é categórico como string p/ os testes
         X[c] = X[c].astype("object")
-    return X, y
+    return X, y, df["patient_id"]
 
 
 # --------------------------------------------------------------------------- #

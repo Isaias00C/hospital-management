@@ -1,7 +1,7 @@
 """Inferência: converte a requisição em DataFrame e executa o pipeline.
 
-O pipeline salvo (`ColumnTransformer` + `GaussianNB`) faz o pré-processamento
-sozinho. Aqui só renomeamos os campos e criamos a flag de primeira internação.
+O pipeline salvo (`ColumnTransformer` + `CategoricalNB`, ver ml/treino_enxuto.py)
+faz o pré-processamento sozinho. Aqui só renomeamos os campos e criamos a flag de primeira internação.
 """
 
 from pathlib import Path

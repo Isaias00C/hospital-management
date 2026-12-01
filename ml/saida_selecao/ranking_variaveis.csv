@@ -1,0 +1,39 @@
+variavel,tipo,forca,medida,p_valor,info_mutua,significativa_5pct,auc_univariada
+age,numérica,0.2356,|r ponto-bisserial|,2.505e-158,0.03647,True,0.6472
+baseline_charlson_comorbidity_index,numérica,0.2359,|r ponto-bisserial|,1.701e-161,0.03843,True,0.6467
+disease_severity,categórica,0.2638,V de Cramér,7.639e-179,0.03466,True,0.643
+creatinine,numérica,0.1791,|r ponto-bisserial|,7.515e-125,0.02829,True,0.6307
+is_elderly,categórica,0.2499,V de Cramér,2.601e-163,0.03089,True,0.6237
+disease_category,categórica,0.2157,V de Cramér,2.187e-112,0.02388,True,0.6221
+wbc_count,numérica,0.2078,|r ponto-bisserial|,4.376e-102,0.02033,True,0.6181
+department,categórica,0.2038,V de Cramér,2.092e-102,0.02105,True,0.615
+los_category,categórica,0.2148,V de Cramér,1.779e-118,0.02284,True,0.6044
+revisit_count,numérica,0.1708,|r ponto-bisserial|,3.045e-86,0.01161,True,0.6037
+length_of_stay_days,numérica,0.1892,|r ponto-bisserial|,9.662e-71,0.02783,True,0.5973
+first_admission_flag,categórica,0.1659,V de Cramér,4.066e-73,0.01412,True,0.5837
+marital_status,categórica,0.1522,V de Cramér,2.375e-59,0.01154,True,0.5747
+days_since_last_discharge_filled,numérica,0.04851,|r ponto-bisserial|,6.404e-37,0.0102,True,0.5679
+encounter_type,categórica,0.1075,V de Cramér,1.448e-30,0.005736,True,0.5586
+has_high_risk_med,categórica,0.108,V de Cramér,5.708e-32,0.005782,True,0.5524
+admission_urgency,categórica,0.09645,V de Cramér,1.009e-24,0.004618,True,0.5516
+systolic_bp,numérica,0.02801,|r ponto-bisserial|,0.02684,0.0136,True,0.5464
+hemoglobin,numérica,0.0787,|r ponto-bisserial|,9.045e-15,0.0009579,True,0.544
+diastolic_bp,numérica,0.02742,|r ponto-bisserial|,0.01628,0.007466,True,0.5437
+heart_rate,numérica,0.09881,|r ponto-bisserial|,2.993e-14,0,True,0.5412
+respiratory_rate,numérica,0.09161,|r ponto-bisserial|,9.265e-11,0.009558,True,0.5394
+baseline_bmi,numérica,0.04896,|r ponto-bisserial|,3.223e-08,0,True,0.5305
+spo2,numérica,0.1001,|r ponto-bisserial|,1.684e-13,0.002451,True,0.5297
+temperature,numérica,0.08915,|r ponto-bisserial|,1.334e-08,0.006671,True,0.5282
+smoker_status,categórica,0.03781,V de Cramér,0.000711,0.0007102,True,0.5187
+has_anticoagulant,categórica,0.05134,V de Cramér,2.194e-08,0.001306,True,0.5168
+glucose,numérica,0.03625,|r ponto-bisserial|,0.03431,0,True,0.5152
+socioeconomic_tier,categórica,0.01982,V de Cramér,0.09701,0.0001961,False,0.511
+has_beta_blocker,categórica,0.03135,V de Cramér,0.0006343,0.0004935,True,0.5087
+has_insulin,categórica,0.02739,V de Cramér,0.002833,0.0003917,True,0.5074
+num_medications,numérica,0.01206,|r ponto-bisserial|,0.1896,0,False,0.5068
+num_therapeutic_classes,numérica,0.01206,|r ponto-bisserial|,0.1896,0.002404,False,0.5068
+has_diuretic,categórica,0.02091,V de Cramér,0.02266,0.0002246,True,0.5042
+has_ace_arb,categórica,0.0141,V de Cramér,0.1244,0.0001048,False,0.5028
+gender,categórica,0.00108,V de Cramér,0.9063,7.869e-07,False,0.4956
+residential_zone,categórica,0.00611,V de Cramér,0.8011,1.865e-05,False,0.4897
+polypharmacy_flag,categórica,0,V de Cramér,1,0,False,

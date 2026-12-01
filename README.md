@@ -1,6 +1,6 @@
 # HospPredict
 
-Protótipo acadêmico do IFCE para demonstrar a classificação de readmissão hospitalar em até 30 dias. O frontend React/Vite coleta **cinco informações fictícias**, envia à API FastAPI e apresenta a saída de um pipeline `ColumnTransformer` + `GaussianNB` salvo em `backend/model/modelo_nb.joblib`.
+Protótipo acadêmico do IFCE para demonstrar a classificação de readmissão hospitalar em até 30 dias. O frontend React/Vite coleta **cinco informações fictícias**, envia à API FastAPI e apresenta a saída de um pipeline `ColumnTransformer` + `CategoricalNB` salvo em `backend/model/modelo_nb.joblib`.
 
 O resultado é uma demonstração com dados sintéticos do [Hospital Management Data](https://www.kaggle.com/datasets/deeplumiere/hospital-management-data). Não houve validação clínica externa; a estimativa não deve orientar decisões de saúde.
 
@@ -10,11 +10,13 @@ O resultado é uma demonstração com dados sintéticos do [Hospital Management 
 | --- | --- |
 | Frontend | Formulário de cinco campos, casos fictícios, resultado, impressão e temas claro/escuro |
 | API | `POST /api/v1/predict/readmission-30d`, `GET /health`, `GET /ready` |
-| Modelo | Artefato v2.0 com cinco entradas originais e 11 colunas após pré-processamento |
+| Modelo | Artefato v2.2 (CategoricalNB) com cinco entradas, treinado só com internações que terminaram em alta |
 
 As cinco entradas são idade, índice de Charlson, tipo de atendimento, gravidade do quadro e primeira internação. A API converte dois nomes para os usados pelo modelo: `charlson_comorbidity_index` vira `baseline_charlson_comorbidity_index`; `is_first_admission` vira `first_admission_flag` (0/1). A [descrição do contrato atual](CONTRATO.md) traz valores e resposta. Os documentos antigos de 38 variáveis ficam como histórico e **não descrevem a API v2.0**.
 
-O relatório de [seleção de variáveis](ml/SELECAO_VARIAVEIS.md) registra para o modelo enxuto acurácia de 67,12%, F1 macro de 0,6263 e AUC-ROC de 0,6855 em 2.643 registros de teste. A matriz de confusão, a precisão e o recall desta versão não foram preservados em arquivo de avaliação. Esses números não podem ser recalculados a partir do `.joblib` sem os CSVs originais. A matriz `[[1017, 753], [298, 575]]` e as 83 colunas codificadas pertencem ao notebook executado da versão anterior, com 38 variáveis; não representam o modelo entregue.
+O modelo é treinado só com internações em que o paciente recebeu alta. Óbitos hospitalares (10% da base) apareciam como "não readmitido" e faziam o modelo tratar quadros críticos como de baixo risco.
+
+No conjunto de teste (2.376 internações), a v2.2 tem acurácia de 70,08% (contra 63,26% de quem sempre responde "não readmite"), acurácia balanceada de 66,62%, precisão macro de 0,6759, recall macro de 0,6662, F1 macro de 0,6697, AUC-ROC de 0,7485 e matriz de confusão `[[1197, 306], [405, 468]]`. O relatório de [melhoria do modelo](ml/MELHORIA_MODELO.md) compara as versões 2.0, 2.1 e 2.2 e explica cada escolha. A seleção das cinco variáveis está em [seleção de variáveis](ml/SELECAO_VARIAVEIS.md).
 
 ## Rodar e verificar
 
