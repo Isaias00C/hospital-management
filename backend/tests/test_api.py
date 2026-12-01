@@ -1,5 +1,3 @@
-import math
-
 import pytest
 
 from app import ml
@@ -46,9 +44,8 @@ def test_predict_ok(client, payload):
     assert body["recommendation"]
 
 
-def test_predict_first_admission_and_optional_charlson(client, payload):
-    payload["days_since_last_discharge"] = None
-    del payload["charlson_comorbidity_index"]
+def test_predict_first_admission(client, payload):
+    payload["is_first_admission"] = True
     assert client.post(URL, json=payload).status_code == 200
 
 
@@ -59,8 +56,9 @@ def test_predict_503_without_model(client_without_model, payload):
 # ---------- validação (422) ----------
 
 
-def test_missing_field(client, payload):
-    del payload["age"]
+@pytest.mark.parametrize("field", list(ReadmissionRequest.model_fields))
+def test_missing_field(client, payload, field):
+    del payload[field]
     assert client.post(URL, json=payload).status_code == 422
 
 
@@ -68,12 +66,12 @@ def test_missing_field(client, payload):
     "field,value",
     [
         ("age", 200),
-        ("bmi", 5),
-        ("gender", "X"),
-        ("department", "Podiatry"),
-        ("has_insulin", 2),
-        ("spo2", 50),
-        ("days_since_last_discharge", -1),
+        ("age", -1),
+        ("charlson_comorbidity_index", 16),
+        ("charlson_comorbidity_index", None),
+        ("encounter_type", "Teleconsulta"),
+        ("disease_severity", "Fatal"),
+        ("is_first_admission", "talvez"),
     ],
 )
 def test_invalid_value(client, payload, field, value):
@@ -86,6 +84,12 @@ def test_unknown_field_rejected(client, payload):
     assert client.post(URL, json=payload).status_code == 422
 
 
+def test_removed_fields_are_rejected(client, payload):
+    # Campos do formulário antigo (38 variáveis) não fazem mais parte do contrato.
+    payload["bmi"] = 28.5
+    assert client.post(URL, json=payload).status_code == 422
+
+
 # ---------- feature engineering ----------
 
 
@@ -95,49 +99,13 @@ def features(payload, **overrides) -> dict:
 
 def test_renames(payload):
     f = features(payload)
-    assert f["baseline_bmi"] == 28.5
     assert f["baseline_charlson_comorbidity_index"] == 3
-    assert "bmi" not in f and "days_since_last_discharge" not in f
+    assert "charlson_comorbidity_index" not in f and "is_first_admission" not in f
 
 
-def test_first_admission_uses_minus_one(payload):
-    f = features(payload, days_since_last_discharge=None)
-    assert f["days_since_last_discharge_filled"] == -1
-    assert f["first_admission_flag"] == 1
-
-
-def test_not_first_admission(payload):
-    f = features(payload)
-    assert f["days_since_last_discharge_filled"] == 45
-    assert f["first_admission_flag"] == 0
-
-
-def test_is_elderly_boundary(payload):
-    assert features(payload, age=64)["is_elderly"] == 0
-    assert features(payload, age=65)["is_elderly"] == 1
-
-
-def test_polypharmacy_boundary(payload):
-    assert features(payload, num_medications=4)["polypharmacy_flag"] == 0
-    assert features(payload, num_medications=5)["polypharmacy_flag"] == 1
-
-
-@pytest.mark.parametrize(
-    "days,expected",
-    [(1, "0-1"), (2, "2-3"), (3, "2-3"), (4, "4-7"), (7, "4-7"), (8, "8+"), (60, "8+")],
-)
-def test_los_category_bins(days, expected):
-    assert ml.los_category(days) == expected
-
-
-def test_los_zero_is_nan_like_training():
-    # pd.cut(bins=[0,1,3,7,60], right=True) gera NaN para 0 no treino.
-    assert math.isnan(ml.los_category(0))
-
-
-def test_predict_with_los_zero(client, payload):
-    payload["length_of_stay_days"] = 0
-    assert client.post(URL, json=payload).status_code == 200
+@pytest.mark.parametrize("first,flag", [(True, 1), (False, 0)])
+def test_first_admission_flag(payload, first, flag):
+    assert features(payload, is_first_admission=first)["first_admission_flag"] == flag
 
 
 def test_dataframe_follows_model_column_order(client, payload):

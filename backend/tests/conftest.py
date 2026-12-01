@@ -1,7 +1,7 @@
 """Fixtures: um pipeline fictício com a mesma estrutura do modelo real.
 
-Replica as 37 colunas do treino (sem o Charlson, como no notebook) e o mesmo
-`ColumnTransformer`, para testar a API sem depender do `modelo_nb.joblib`.
+Replica as 5 colunas do modelo enxuto e o mesmo `ColumnTransformer`, para testar
+a API sem depender do `modelo_nb.joblib`.
 """
 
 import joblib
@@ -18,36 +18,13 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from app.config import settings
 from app.main import app
 
-NUMERIC = [
-    "age", "baseline_bmi", "length_of_stay_days", "revisit_count",
-    "days_since_last_discharge_filled", "systolic_bp", "diastolic_bp",
-    "heart_rate", "respiratory_rate", "temperature", "spo2", "glucose",
-    "creatinine", "hemoglobin", "wbc_count", "num_medications",
-    "num_therapeutic_classes",
-]  # fmt: skip
+NUMERIC = ["age", "baseline_charlson_comorbidity_index"]
 
 CATEGORICAL = {
-    "gender": ["M", "F"],
-    "smoker_status": ["Never", "Former", "Current"],
-    "socioeconomic_tier": ["Low", "Middle", "High"],
-    "residential_zone": ["Rural", "Suburban", "Urban"],
-    "marital_status": ["Single", "Married", "Divorced", "Widowed"],
-    "is_elderly": [0, 1],
     "encounter_type": ["Emergency", "Inpatient", "Outpatient"],
-    "admission_urgency": ["Elective", "Urgent", "Emergency"],
-    "department": ["General Medicine", "Cardiology", "ICU"],
-    "los_category": ["0-1", "2-3", "4-7", "8+", np.nan],
-    "first_admission_flag": [0, 1],
-    "disease_category": ["Respiratory", "Cardiovascular", "Renal"],
     "disease_severity": ["Mild", "Moderate", "Severe", "Critical"],
-    "polypharmacy_flag": [0, 1],
-    "has_high_risk_med": [0, 1],
-    "has_anticoagulant": [0, 1],
-    "has_insulin": [0, 1],
-    "has_diuretic": [0, 1],
-    "has_beta_blocker": [0, 1],
-    "has_ace_arb": [0, 1],
-}  # fmt: skip
+    "first_admission_flag": [0, 1],
+}
 
 
 def make_fake_pipeline() -> Pipeline:
@@ -99,18 +76,11 @@ def client_without_model(tmp_path, monkeypatch):
 
 @pytest.fixture
 def payload() -> dict:
-    """Exemplo do ml/CONTRATO_INTEGRACAO.md (campos amigáveis)."""
+    """Exemplo de entrada do formulário enxuto (campos amigáveis)."""
     return {
-        "age": 72, "gender": "M", "charlson_comorbidity_index": 3, "bmi": 28.5,
-        "smoker_status": "Former", "socioeconomic_tier": "Middle",
-        "residential_zone": "Urban", "marital_status": "Married",
-        "encounter_type": "Emergency", "admission_urgency": "Urgent",
-        "department": "Cardiology", "length_of_stay_days": 5, "revisit_count": 2,
-        "days_since_last_discharge": 45, "systolic_bp": 138, "diastolic_bp": 82,
-        "heart_rate": 88, "respiratory_rate": 18, "temperature": 36.8, "spo2": 95,
-        "glucose": 112, "creatinine": 1.2, "hemoglobin": 13.4, "wbc_count": 7.8,
-        "disease_category": "Cardiovascular", "disease_severity": "Moderate",
-        "num_medications": 6, "num_therapeutic_classes": 4, "has_high_risk_med": 1,
-        "has_anticoagulant": 1, "has_insulin": 0, "has_diuretic": 1,
-        "has_beta_blocker": 1, "has_ace_arb": 1,
-    }  # fmt: skip
+        "age": 72,
+        "charlson_comorbidity_index": 3,
+        "encounter_type": "Emergency",
+        "disease_severity": "Moderate",
+        "is_first_admission": False,
+    }

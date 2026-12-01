@@ -1,4 +1,7 @@
 # Contrato de Integração ML ↔ Backend ↔ Frontend
+
+> **Atenção (v2.0):** este documento descreve o contrato anterior (38 variáveis). O contrato vigente tem 5 campos e está em `backend/README.md`.
+
 ## Predição de Readmissão Hospitalar 30 Dias
 
 ---

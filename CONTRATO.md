@@ -1,5 +1,7 @@
 # Contrato de API — Predição Readmissão 30 Dias
 
+> **Atenção (v2.0):** este documento descreve o contrato anterior (38 variáveis). O contrato vigente tem 5 campos e está em `backend/README.md`.
+
 > **Versão do modelo**: 1.0  
 > **Algoritmo**: Naive Bayes (GaussianNB) com ColumnTransformer  
 > **Features**: 28 (9 numéricas contínuas + 19 categóricas/OneHot)  

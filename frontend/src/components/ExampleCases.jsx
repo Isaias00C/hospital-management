@@ -60,7 +60,7 @@ export function ExampleCaseDialog({ dialogRef, onSelect, formData, assessmentSta
       <p id="case-dialog-description">
         {assessmentStarted
           ? 'Ao escolher um caso, os dados atuais do formulário serão substituídos.'
-          : 'Os casos usam dados fictícios e preenchem as quatro etapas da avaliação.'}
+          : 'Os casos usam dados fictícios e preenchem todos os campos da avaliação.'}
       </p>
       <CaseOptions detailed formData={formData} onSelect={onSelect} />
     </dialog>

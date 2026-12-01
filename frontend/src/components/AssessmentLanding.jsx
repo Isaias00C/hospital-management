@@ -22,8 +22,8 @@ export function AssessmentHero({ onStart, onShowCases, started }) {
 }
 
 const guide = [
-  { icon: ClipboardList, title: 'Reúna os dados da alta', text: 'Tenha o perfil do paciente e o histórico de internação à mão.' },
-  { icon: NotebookPen, title: 'Preencha as quatro etapas', text: 'Complete com sinais vitais, exames e as medicações prescritas.' },
+  { icon: ClipboardList, title: 'Reúna os dados da alta', text: 'Tenha à mão a idade, o índice de Charlson, o tipo de atendimento, a gravidade do quadro e o histórico de internação.' },
+  { icon: NotebookPen, title: 'Preencha os cinco campos', text: 'São apenas cinco informações, todas obrigatórias.' },
   { icon: ScanLine, title: 'Interprete o resultado', text: 'Veja a estimativa para os próximos 30 dias e imprima o relatório se precisar.' },
 ];
 

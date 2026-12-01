@@ -66,31 +66,31 @@ export default function ModelInfoModal({ isOpen, onClose }) {
                 <tbody className="divide-y divide-slate-100 bg-white">
                   <tr>
                     <td className="px-4 py-2 font-medium">Acurácia (Accuracy)</td>
-                    <td className="px-4 py-2 text-slate-900 font-mono">0.6023 (60.2%)</td>
+                    <td className="px-4 py-2 text-slate-900 font-mono">0.6712 (67.1%)</td>
                     <td className="px-4 py-2 text-slate-500">≥ 0.55</td>
                     <td className="px-4 py-2 text-emerald-600 font-bold">✅ Aprovado</td>
                   </tr>
                   <tr>
                     <td className="px-4 py-2 font-medium">Precision (macro)</td>
-                    <td className="px-4 py-2 text-slate-900 font-mono">0.6032 (60.3%)</td>
+                    <td className="px-4 py-2 text-slate-900 font-mono">0.6271 (62.7%)</td>
                     <td className="px-4 py-2 text-slate-500">≥ 0.55</td>
                     <td className="px-4 py-2 text-emerald-600 font-bold">✅ Aprovado</td>
                   </tr>
                   <tr>
                     <td className="px-4 py-2 font-medium">Recall / Sensibilidade</td>
-                    <td className="px-4 py-2 text-slate-900 font-mono">0.6166 (61.7%)</td>
+                    <td className="px-4 py-2 text-slate-900 font-mono">0.6256 (62.6%)</td>
                     <td className="px-4 py-2 text-slate-500">≥ 0.55</td>
                     <td className="px-4 py-2 text-emerald-600 font-bold">✅ Aprovado</td>
                   </tr>
                   <tr>
                     <td className="px-4 py-2 font-medium">F1-Score (macro)</td>
-                    <td className="px-4 py-2 text-slate-900 font-mono">0.5909 (59.1%)</td>
+                    <td className="px-4 py-2 text-slate-900 font-mono">0.6263 (62.6%)</td>
                     <td className="px-4 py-2 text-slate-500">≥ 0.55</td>
                     <td className="px-4 py-2 text-emerald-600 font-bold">✅ Aprovado</td>
                   </tr>
                   <tr>
                     <td className="px-4 py-2 font-medium">Área sob a Curva ROC (AUC-ROC)</td>
-                    <td className="px-4 py-2 text-slate-900 font-mono">0.6518</td>
+                    <td className="px-4 py-2 text-slate-900 font-mono">0.6855</td>
                     <td className="px-4 py-2 text-slate-500">≥ 0.60</td>
                     <td className="px-4 py-2 text-emerald-600 font-bold">✅ Aprovado</td>
                   </tr>
@@ -114,24 +114,31 @@ export default function ModelInfoModal({ isOpen, onClose }) {
             </p>
           </div>
 
-          {/* Features Derivadas */}
+          {/* Variáveis do modelo */}
           <div>
             <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2 flex items-center gap-2">
               <GitBranch className="w-4 h-4 text-teal-600" />
-              Features Derivadas pelo Sistema
+              Variáveis Utilizadas (5)
             </h4>
+            <p className="text-xs text-slate-600 leading-relaxed mb-2">
+              Selecionadas por seleção forward (AUC-ROC em validação cruzada, apenas no treino) a partir de 34 candidatas.
+              Com 5 variáveis o modelo supera o modelo original de 38 variáveis (AUC 0.6518 no mesmo teste).
+            </p>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <li className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <strong>is_elderly:</strong> <code>age &gt;= 65</code>
+                <strong>baseline_charlson_comorbidity_index:</strong> índice de comorbidades
               </li>
               <li className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <strong>polypharmacy_flag:</strong> <code>num_medications &gt;= 5</code>
+                <strong>disease_severity:</strong> gravidade do quadro
               </li>
               <li className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <strong>los_category:</strong> Faixas de permanência (0-1, 2-3, 4-7, 8+ dias)
+                <strong>first_admission_flag:</strong> 1 se não houver internação prévia
               </li>
               <li className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <strong>first_admission_flag:</strong> 1 se não houver internação prévia (-1 dias)
+                <strong>encounter_type:</strong> tipo de atendimento
+              </li>
+              <li className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                <strong>age:</strong> idade em anos
               </li>
             </ul>
           </div>
