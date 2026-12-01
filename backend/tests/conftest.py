@@ -1,8 +1,8 @@
 """Fixtures: um pipeline fictício com a mesma estrutura do modelo real.
 
 Replica as 5 colunas do modelo enxuto e o mesmo pré-processamento de
-ml/treino_enxuto.py (faixas de idade, Charlson 0..8, tipo x gravidade combinados
-e CategoricalNB), para testar a API sem depender do `modelo_nb.joblib`.
+ml/treino_enxuto.py (faixas de idade, Charlson 0..8, categorias como códigos
+inteiros e CategoricalNB), para testar a API sem depender do `modelo_nb.joblib`.
 """
 
 import joblib
@@ -34,18 +34,14 @@ def make_fake_pipeline() -> Pipeline:
     })
     y = rng.integers(0, 2, n)
 
-    tipo_x_gravidade = Pipeline([
-        ("codigos", OrdinalEncoder(categories=[TIPOS, GRAVIDADES])),
-        ("combina", FunctionTransformer(np.dot, kw_args={"b": np.array([[4], [1]])})),
-    ])
     pre = ColumnTransformer([
         ("idade", KBinsDiscretizer(n_bins=6, encode="ordinal", strategy="quantile"), ["age"]),
         ("charlson", FunctionTransformer(np.clip, kw_args={"a_min": 0, "a_max": 8}),
          ["baseline_charlson_comorbidity_index"]),
-        ("tipo_gravidade", tipo_x_gravidade, ["encounter_type", "disease_severity"]),
-        ("primeira", OrdinalEncoder(categories=[[0, 1]]), ["first_admission_flag"]),
+        ("categorias", OrdinalEncoder(categories=[TIPOS, GRAVIDADES, [0, 1]]),
+         ["encounter_type", "disease_severity", "first_admission_flag"]),
     ])
-    nb = CategoricalNB(min_categories=[6, 9, 12, 2])
+    nb = CategoricalNB(min_categories=[6, 9, 3, 4, 2])
     return Pipeline([("pre", pre), ("nb", nb)]).fit(X, y)
 
 

@@ -10,11 +10,13 @@ O resultado é uma demonstração com dados sintéticos do [Hospital Management 
 | --- | --- |
 | Frontend | Formulário de cinco campos, casos fictícios, resultado, impressão e temas claro/escuro |
 | API | `POST /api/v1/predict/readmission-30d`, `GET /health`, `GET /ready` |
-| Modelo | Artefato v2.1 (CategoricalNB) com cinco entradas originais e quatro variáveis após pré-processamento |
+| Modelo | Artefato v2.2 (CategoricalNB) com cinco entradas, treinado só com internações que terminaram em alta |
 
 As cinco entradas são idade, índice de Charlson, tipo de atendimento, gravidade do quadro e primeira internação. A API converte dois nomes para os usados pelo modelo: `charlson_comorbidity_index` vira `baseline_charlson_comorbidity_index`; `is_first_admission` vira `first_admission_flag` (0/1). A [descrição do contrato atual](CONTRATO.md) traz valores e resposta. Os documentos antigos de 38 variáveis ficam como histórico e **não descrevem a API v2.0**.
 
-No conjunto de teste (2.643 registros), a v2.1 tem acurácia de 70,03% (contra 66,97% de quem sempre responde "não readmite"), acurácia balanceada de 63,46%, precisão macro de 0,6545, recall macro de 0,6346, F1 macro de 0,6401, AUC-ROC de 0,7295 e matriz de confusão `[[1466, 304], [488, 385]]`. O relatório de [melhoria do modelo](ml/MELHORIA_MODELO.md) compara a v2.1 com a v2.0 (GaussianNB: acurácia de 67,12%, AUC-ROC de 0,6855) e explica a escolha. A seleção das cinco variáveis está em [seleção de variáveis](ml/SELECAO_VARIAVEIS.md).
+O modelo é treinado só com internações em que o paciente recebeu alta. Óbitos hospitalares (10% da base) apareciam como "não readmitido" e faziam o modelo tratar quadros críticos como de baixo risco.
+
+No conjunto de teste (2.376 internações), a v2.2 tem acurácia de 70,08% (contra 63,26% de quem sempre responde "não readmite"), acurácia balanceada de 66,62%, precisão macro de 0,6759, recall macro de 0,6662, F1 macro de 0,6697, AUC-ROC de 0,7485 e matriz de confusão `[[1197, 306], [405, 468]]`. O relatório de [melhoria do modelo](ml/MELHORIA_MODELO.md) compara as versões 2.0, 2.1 e 2.2 e explica cada escolha. A seleção das cinco variáveis está em [seleção de variáveis](ml/SELECAO_VARIAVEIS.md).
 
 ## Rodar e verificar
 

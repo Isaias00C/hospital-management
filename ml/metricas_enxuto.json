@@ -1,36 +1,38 @@
 {
   "modelo": {
-    "accuracy": 0.7003405221339387,
-    "balanced_accuracy": 0.6346283029491138,
-    "precision_macro": 0.6545183635815335,
-    "recall_macro": 0.6346283029491138,
-    "f1_macro": 0.640141601488631,
-    "precision_readmissao": 0.5587808417997098,
-    "recall_readmissao": 0.44100801832760594,
-    "auc_roc": 0.7295403213802655,
+    "accuracy": 0.7007575757575758,
+    "balanced_accuracy": 0.6662448299277732,
+    "precision_macro": 0.6759210870133263,
+    "recall_macro": 0.6662448299277732,
+    "f1_macro": 0.6696602518412924,
+    "precision_readmissao": 0.6046511627906976,
+    "recall_readmissao": 0.5360824742268041,
+    "auc_roc": 0.7485159501539114,
+    "brier": 0.19353936514766723,
     "matriz_confusao": [
       [
-        1466,
-        304
+        1197,
+        306
       ],
       [
-        488,
-        385
+        405,
+        468
       ]
     ]
   },
   "baseline_sempre_0": {
-    "accuracy": 0.6696935300794552,
+    "accuracy": 0.6325757575757576,
     "balanced_accuracy": 0.5,
-    "precision_macro": 0.3348467650397276,
+    "precision_macro": 0.3162878787878788,
     "recall_macro": 0.5,
-    "f1_macro": 0.40108769544527534,
+    "f1_macro": 0.3874709976798144,
     "precision_readmissao": 0.0,
     "recall_readmissao": 0.0,
     "auc_roc": null,
+    "brier": 0.23242367957422144,
     "matriz_confusao": [
       [
-        1770,
+        1503,
         0
       ],
       [

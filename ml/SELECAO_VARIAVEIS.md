@@ -1,9 +1,13 @@
 # Seleção de variáveis — modelo enxuto (v2.0)
 
-> **Atualização (v2.1):** as mesmas 5 variáveis agora alimentam um `CategoricalNB` com
-> tipo de atendimento × gravidade combinados. Métricas atuais e comparação em
-> [MELHORIA_MODELO.md](MELHORIA_MODELO.md). Com os CSVs disponíveis, a matriz de confusão
-> da v2.0 foi reproduzida: `[[1345, 425], [444, 429]]`.
+> **Atualização (v2.2):** as mesmas 5 variáveis agora alimentam um `CategoricalNB`, e
+> `carregar_base` exclui as internações com óbito hospitalar (que apareciam como "não
+> readmitido"). Os números abaixo são da v2.0, **com** óbitos. Ao rodar
+> `selecao_variaveis.py` hoje, as saídas em `saida_selecao/` já vêm sem óbitos: idade,
+> Charlson e gravidade ficam no topo do ranking. Sem óbitos, tirar qualquer uma das 5
+> variáveis piora a AUC, e acrescentar outra não melhora. Métricas atuais em
+> [MELHORIA_MODELO.md](MELHORIA_MODELO.md). A matriz de confusão da v2.0 foi reproduzida:
+> `[[1345, 425], [444, 429]]`.
 
 **Objetivo:** reduzir a quantidade de dados que o usuário precisa informar, sem perder desempenho.
 
