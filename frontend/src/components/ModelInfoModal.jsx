@@ -1,5 +1,13 @@
-import React, { useEffect, useRef } from 'react';
-import { X, Check, BookOpen, GitBranch, Shield, Cpu, Activity } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { X } from 'lucide-react';
+
+const metrics = [
+  ['Acurácia', '67,12%'],
+  ['F1 macro', '0,6263'],
+  ['AUC-ROC', '0,6855'],
+  ['Precisão macro', 'Pendente de reprodução'],
+  ['Recall macro', 'Pendente de reprodução'],
+];
 
 export default function ModelInfoModal({ isOpen, onClose }) {
   const dialog = useRef(null);
@@ -11,163 +19,40 @@ export default function ModelInfoModal({ isOpen, onClose }) {
   }, [isOpen]);
 
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby="model-info-title"
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-2xl p-0 backdrop:bg-slate-900/60 print:hidden"
-    >
-      <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="bg-gradient-to-r from-teal-700 to-teal-900 text-white p-6 flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs uppercase tracking-wider font-semibold bg-white/20 px-2 py-0.5 rounded">
-                Documentação Acadêmica
-              </span>
-              <span className="text-xs text-teal-200">IFCE — Probabilidade e Estatística</span>
-            </div>
-            <h2 id="model-info-title" className="text-xl font-bold tracking-tight mt-1">
-              Arquitetura & Critérios de Aceite do Modelo
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar informações do modelo"
-            autoFocus
-            className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors text-white"
-          >
-            <X className="w-5 h-5" />
-          </button>
+    <dialog ref={dialog} className="info-dialog print:hidden" aria-labelledby="model-info-title"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}>
+      <div className="dialog-heading">
+        <div>
+          <p className="dialog-overline">Projeto acadêmico · IFCE</p>
+          <h2 id="model-info-title">Metodologia e limites</h2>
         </div>
-
-        {/* Conteúdo */}
-        <div className="p-6 space-y-6 text-slate-700 text-sm">
-          {/* Tabela de Métricas */}
-          <div>
-            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2 flex items-center gap-2">
-              <Activity className="w-4 h-4 text-teal-600" />
-              Métricas Validadas no Conjunto de Teste (20% Holdout)
-            </h3>
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
-              <table className="min-w-full divide-y divide-slate-200 text-xs">
-                <thead className="bg-slate-50 text-slate-600 font-semibold">
-                  <tr>
-                    <th className="px-4 py-2 text-left">Métrica</th>
-                    <th className="px-4 py-2 text-left">Valor Atingido</th>
-                    <th className="px-4 py-2 text-left">Critério Mínimo</th>
-                    <th className="px-4 py-2 text-left">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
-                  <tr>
-                    <td className="px-4 py-2 font-medium">Acurácia (Accuracy)</td>
-                    <td className="px-4 py-2 text-slate-900 font-mono">0.6712 (67.1%)</td>
-                    <td className="px-4 py-2 text-slate-500">≥ 0.55</td>
-                    <td className="px-4 py-2 text-emerald-600 font-bold">✅ Aprovado</td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2 font-medium">Precision (macro)</td>
-                    <td className="px-4 py-2 text-slate-900 font-mono">0.6271 (62.7%)</td>
-                    <td className="px-4 py-2 text-slate-500">≥ 0.55</td>
-                    <td className="px-4 py-2 text-emerald-600 font-bold">✅ Aprovado</td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2 font-medium">Recall / Sensibilidade</td>
-                    <td className="px-4 py-2 text-slate-900 font-mono">0.6256 (62.6%)</td>
-                    <td className="px-4 py-2 text-slate-500">≥ 0.55</td>
-                    <td className="px-4 py-2 text-emerald-600 font-bold">✅ Aprovado</td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2 font-medium">F1-Score (macro)</td>
-                    <td className="px-4 py-2 text-slate-900 font-mono">0.6263 (62.6%)</td>
-                    <td className="px-4 py-2 text-slate-500">≥ 0.55</td>
-                    <td className="px-4 py-2 text-emerald-600 font-bold">✅ Aprovado</td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2 font-medium">Área sob a Curva ROC (AUC-ROC)</td>
-                    <td className="px-4 py-2 text-slate-900 font-mono">0.6855</td>
-                    <td className="px-4 py-2 text-slate-500">≥ 0.60</td>
-                    <td className="px-4 py-2 text-emerald-600 font-bold">✅ Aprovado</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* Por que Naive Bayes */}
-          <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2 flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-teal-600" />
-              Por que Naive Bayes? (GaussianNB + ColumnTransformer)
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              O classificador <strong>GaussianNB</strong> foi adotado em atendimento aos requisitos
-              pedagógicos da disciplina de Probabilidade e Estatística. O pipeline utiliza um{' '}
-              <code>ColumnTransformer</code> para imputação de valores faltantes (mediana nas contínuas
-              e moda nas categóricas), padronização com <code>StandardScaler</code> e codificação
-              one-hot com <code>OneHotEncoder(handle_unknown='ignore')</code>.
-            </p>
-          </div>
-
-          {/* Variáveis do modelo */}
-          <div>
-            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2 flex items-center gap-2">
-              <GitBranch className="w-4 h-4 text-teal-600" />
-              Variáveis Utilizadas (5)
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed mb-2">
-              Selecionadas por seleção forward (AUC-ROC em validação cruzada, apenas no treino) a partir de 34 candidatas.
-              Com 5 variáveis o modelo supera o modelo original de 38 variáveis (AUC 0.6518 no mesmo teste).
-            </p>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <li className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <strong>baseline_charlson_comorbidity_index:</strong> índice de comorbidades
-              </li>
-              <li className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <strong>disease_severity:</strong> gravidade do quadro
-              </li>
-              <li className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <strong>first_admission_flag:</strong> 1 se não houver internação prévia
-              </li>
-              <li className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <strong>encounter_type:</strong> tipo de atendimento
-              </li>
-              <li className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <strong>age:</strong> idade em anos
-              </li>
-            </ul>
-          </div>
-
-          {/* Limitações e LGPD */}
-          <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 space-y-1">
-            <div className="flex items-center gap-2 font-bold uppercase tracking-wider text-amber-800">
-              <Shield className="w-4 h-4 text-amber-600" />
-              Aviso Ético e Regulatório (LGPD)
-            </div>
-            <p className="leading-relaxed">
-              Este sistema foi construído para fins acadêmicos utilizando o conjunto de dados público
-              do Kaggle (Hospital Management Data). A ferramenta atua estritamente como suporte
-              à decisão e não substitui o juízo clínico profissional da equipe médica assistencial.
-            </p>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg transition-colors"
-          >
-            Fechar
-          </button>
-        </div>
+        <button type="button" className="icon-action" onClick={onClose} aria-label="Fechar metodologia">
+          <X size={20} aria-hidden="true" />
+        </button>
       </div>
+      <div className="dialog-content">
+        <section>
+          <h3>Como a estimativa é produzida</h3>
+          <p>O protótipo usa GaussianNB após imputação, padronização e codificação das categorias. A versão 2.0 recebe cinco informações: idade, índice de Charlson, tipo de atendimento, gravidade do quadro e histórico de internação. Os dados vêm de um conjunto público sintético do Kaggle.</p>
+        </section>
+        <section>
+          <h3>Desempenho registrado para a versão enxuta</h3>
+          <p>Resultados documentados em <code>ml/SELECAO_VARIAVEIS.md</code> para 2.643 registros de teste (20%). A escolha histórica de cinco variáveis consultou o desempenho nesse teste, então os valores podem estar otimistas. A avaliação precisa ser reproduzida com os CSVs originais.</p>
+          <div className="metric-table-wrap">
+            <table className="metric-table">
+              <thead><tr><th scope="col">Métrica</th><th scope="col">Valor</th></tr></thead>
+              <tbody>{metrics.map(([name, value]) => <tr key={name}><th scope="row">{name}</th><td>{value}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <p className="method-note"><strong>Matriz de confusão:</strong> não registrada para o artefato v2.0. A matriz da versão anterior não representa este modelo.</p>
+          <p className="method-note"><strong>Distribuição das classes:</strong> aproximadamente 67% sem readmissão e 33% com readmissão no conjunto descrito pela equipe; a contagem exata da avaliação v2.0 depende da reprodução dos dados.</p>
+        </section>
+        <section className="method-limit">
+          <h3>Limitações de uso</h3>
+          <p>Este resultado é uma demonstração acadêmica. Não houve validação clínica externa nem avaliação de calibração. A estimativa pode não representar pessoas ou hospitais fora do conjunto usado no trabalho e não deve orientar condutas de saúde.</p>
+        </section>
+      </div>
+      <div className="dialog-footer"><button type="button" className="button-secondary" onClick={onClose}>Fechar</button></div>
     </dialog>
   );
 }

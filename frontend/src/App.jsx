@@ -6,7 +6,8 @@ import ModelInfoModal from './components/ModelInfoModal';
 import ReadmissionWindow from './components/ReadmissionWindow';
 import { AssessmentHero, AssessmentGuide } from './components/AssessmentLanding';
 import { ExampleCases, ExampleCaseDialog } from './components/ExampleCases';
-import { checkBackendHealth, requestPrediction } from './services/api';
+import { requestPrediction } from './services/api';
+import useTheme from './useTheme';
 import { validateForm } from './constants/validation';
 import { EMPTY_FORM_DATA } from './constants/fields';
 import {
@@ -26,12 +27,12 @@ export default function App() {
   const [slowColdStart, setSlowColdStart] = useState(false);
   const [apiError, setApiError] = useState(null);
   const [result, setResult] = useState(null);
-  const [backendStatus, setBackendStatus] = useState('checking');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedCase, setSelectedCase] = useState(null);
+  const { theme, toggleTheme } = useTheme();
 
   const [fieldToFocus, setFieldToFocus] = useState(null);
   const prediction = useRef(null);
-  const healthCheck = useRef(null);
   const caseDialog = useRef(null);
   const [assessmentFocus, setAssessmentFocus] = useState(0);
 
@@ -50,22 +51,9 @@ export default function App() {
     if (fieldToFocus) document.getElementById(fieldToFocus.id)?.focus();
   }, [fieldToFocus]);
 
-  // Checagem de conectividade do backend
-  const checkHealth = async () => {
-    healthCheck.current?.abort();
-    const controller = new AbortController();
-    healthCheck.current = controller;
-    setBackendStatus('checking');
-    const status = await checkBackendHealth(controller.signal);
-    if (healthCheck.current === controller) setBackendStatus(status);
-  };
-
   useEffect(() => {
-    checkHealth();
     return () => {
-      healthCheck.current?.abort();
       prediction.current?.abort();
-      healthCheck.current = null;
       prediction.current = null;
     };
   }, []);
@@ -87,6 +75,7 @@ export default function App() {
 
   const handleChange = (field, value) => {
     invalidatePrediction();
+    setSelectedCase(null);
     setFormData((prev) => ({
       ...prev,
       [field]: value,
@@ -106,6 +95,7 @@ export default function App() {
     caseDialog.current?.close();
     invalidatePrediction();
     setFormData(preset.data);
+    setSelectedCase(preset.title);
     openAssessment();
     setErrors({});
   };
@@ -113,6 +103,7 @@ export default function App() {
   const handleReset = () => {
     invalidatePrediction();
     setFormData(EMPTY_FORM_DATA);
+    setSelectedCase(null);
     openAssessment();
     setErrors({});
   };
@@ -151,10 +142,8 @@ export default function App() {
     setSlowColdStart(false);
 
     if (res.success) {
-      if (backendStatus !== 'ok') checkHealth();
       setResult({ data: res.data, input: payload });
     } else {
-      if (res.status === 503) checkHealth();
       if (res.status === 422 && Array.isArray(res.details)) {
         const fieldErrors = {};
         for (const detail of res.details) {
@@ -174,8 +163,8 @@ export default function App() {
   return (
     <div className="app-shell" id="topo">
       <Navbar
-        backendStatus={backendStatus}
-        onRefreshHealth={checkHealth}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onOpenModelInfo={() => setIsModalOpen(true)}
       />
 
@@ -192,30 +181,17 @@ export default function App() {
 
           <div className="assessment-layout">
             <div className="assessment-content">
-              {backendStatus === 'offline' || backendStatus === 'degraded' ? (
-                <div className="notice notice-warning print:hidden" role="status">
-                  <AlertCircle size={18} aria-hidden="true" />
-                  <div>
-                    <strong>{backendStatus === 'degraded' ? 'Modelo indisponível' : 'API sem resposta'}</strong>
-                    <p>{backendStatus === 'degraded'
-                      ? 'O servidor respondeu, mas o modelo ainda não foi carregado.'
-                      : 'Você pode preencher os campos enquanto verifica a conexão.'}</p>
-                  </div>
-                  <button type="button" onClick={checkHealth} className="text-action">Verificar</button>
-                </div>
-              ) : null}
-
               {slowColdStart && (
                 <div className="notice notice-warning print:hidden" role="status">
                   <Clock size={18} aria-hidden="true" />
-                  <div><strong>Aguardando a API</strong><p>A primeira resposta pode demorar se o servidor estiver iniciando.</p></div>
+                  <div><strong>O cálculo continua</strong><p>Aguarde mais um momento. Seus dados permanecem preenchidos.</p></div>
                 </div>
               )}
 
               {apiError && (
                 <div className="notice notice-error print:hidden" role="alert">
                   <AlertCircle size={18} aria-hidden="true" />
-                  <div><strong>Revise a avaliação</strong><p>{apiError}</p></div>
+                  <div><strong>Não foi possível concluir a avaliação</strong><p>{apiError}</p></div>
                 </div>
               )}
 
@@ -230,6 +206,7 @@ export default function App() {
                 </div>
               ) : (
                 <form className="assessment-form print:hidden" onSubmit={handleSubmit} noValidate aria-busy={loading}>
+                  {selectedCase && <div className="loaded-case" role="status">Caso fictício carregado: <strong>{selectedCase}</strong>. Revise ou edite os dados antes de calcular.</div>}
                   <div className="form-body">
                     <div className="step-content">
                       <AssessmentFields formData={formData} onChange={handleChange} errors={errors} />
@@ -241,7 +218,7 @@ export default function App() {
                       <RotateCcw size={16} aria-hidden="true" /> Limpar formulário
                     </button>
                     <button type="submit" className="button-primary" disabled={loading}>
-                      {loading ? <><Loader2 size={17} className="animate-spin" aria-hidden="true" /> Calculando…</> : 'Calcular risco'}
+                      {loading ? <><Loader2 size={17} className="animate-spin" aria-hidden="true" /> Calculando…</> : apiError && !Object.keys(errors).length ? 'Tentar novamente' : 'Calcular risco'}
                     </button>
                   </div>
                 </form>

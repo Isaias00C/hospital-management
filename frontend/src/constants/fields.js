@@ -23,10 +23,8 @@ export const EMPTY_FORM_DATA = {
 export const CLINICAL_PRESETS = [
   {
     id: 'high-risk',
-    title: 'Paciente Idoso Crítico (Alto Risco)',
+    title: 'Pessoa idosa em emergência',
     description: '74 anos, Charlson 4, atendimento de emergência, quadro grave e internação anterior.',
-    badge: 'Alto Risco',
-    badgeColor: 'rose',
     data: {
       age: 74,
       charlson_comorbidity_index: 4,
@@ -37,10 +35,8 @@ export const CLINICAL_PRESETS = [
   },
   {
     id: 'low-risk',
-    title: 'Paciente Jovem Eletivo (Baixo Risco)',
+    title: 'Primeira internação',
     description: '32 anos, sem comorbidades, internação hospitalar, quadro leve e primeira internação.',
-    badge: 'Baixo Risco',
-    badgeColor: 'emerald',
     data: {
       age: 32,
       charlson_comorbidity_index: 0,
@@ -51,10 +47,8 @@ export const CLINICAL_PRESETS = [
   },
   {
     id: 'moderate-risk',
-    title: 'Paciente Clínico Médio (Risco Moderado)',
+    title: 'Internação anterior',
     description: '55 anos, Charlson 4, atendimento de emergência, quadro leve e internação anterior.',
-    badge: 'Moderado',
-    badgeColor: 'amber',
     data: {
       age: 55,
       charlson_comorbidity_index: 4,
@@ -67,14 +61,14 @@ export const CLINICAL_PRESETS = [
 
 export const ENUMS = {
   encounter_type: [
-    { value: 'Emergency', label: 'Emergência (Emergency)' },
-    { value: 'Inpatient', label: 'Internação Hospitalar (Inpatient)' },
-    { value: 'Outpatient', label: 'Ambulatorial (Outpatient)' },
+    { value: 'Emergency', label: 'Emergência' },
+    { value: 'Inpatient', label: 'Internação hospitalar' },
+    { value: 'Outpatient', label: 'Ambulatorial' },
   ],
   disease_severity: [
-    { value: 'Mild', label: 'Leve (Mild)' },
-    { value: 'Moderate', label: 'Moderada (Moderate)' },
-    { value: 'Severe', label: 'Grave (Severe)' },
-    { value: 'Critical', label: 'Crítica (Critical)' },
+    { value: 'Mild', label: 'Leve' },
+    { value: 'Moderate', label: 'Moderada' },
+    { value: 'Severe', label: 'Grave' },
+    { value: 'Critical', label: 'Crítica' },
   ],
 };

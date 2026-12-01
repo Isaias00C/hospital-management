@@ -17,44 +17,45 @@ function ProbabilityRow({ label, value, tone }) {
 }
 
 export default function ResultCard({ result, formData, onReset }) {
-  const factors = [];
-  if (formData.age >= 65) factors.push(formData.age + ' anos');
-  if (formData.charlson_comorbidity_index >= 3) factors.push('Charlson: ' + formData.charlson_comorbidity_index);
+  const observations = [];
+  if (formData.age >= 65) observations.push(formData.age + ' anos');
+  if (formData.charlson_comorbidity_index >= 3) observations.push('Charlson informado: ' + formData.charlson_comorbidity_index);
   if (formData.disease_severity === 'Severe' || formData.disease_severity === 'Critical') {
-    factors.push('Quadro ' + (formData.disease_severity === 'Severe' ? 'grave' : 'crítico'));
+    observations.push('Quadro ' + (formData.disease_severity === 'Severe' ? 'grave' : 'crítico'));
   }
-  if (formData.encounter_type === 'Emergency') factors.push('Atendimento de emergência');
-  if (formData.is_first_admission === false) factors.push('Internação anterior registrada');
+  if (formData.encounter_type === 'Emergency') observations.push('Atendimento de emergência');
+  if (formData.is_first_admission === false) observations.push('Internação anterior informada');
 
   return (
     <section className="result-panel" id="resultado-clinico" tabIndex={-1} aria-labelledby="result-title">
       <header className="result-header">
         <div>
-          <p className="workspace-kicker">Resultado da avaliação</p>
+          <p className="workspace-kicker">Estimativa para até 30 dias após a alta</p>
           <h2 id="result-title">{result.class_label}</h2>
-          <p>Readmissão em até 30 dias · Modelo v{result.model_version}</p>
+          <p>Classificação do protótipo · Modelo v{result.model_version}</p>
         </div>
         <div className={'result-score ' + (result.predicted_class === 1 ? 'risk-high' : 'risk-low')}>
           <strong>{result.risk_score_percent}%</strong>
-          <span>Risco estimado</span>
+          <span>Estimativa do modelo</span>
         </div>
       </header>
 
       <div className="result-body">
         <div className="probabilities">
-          <h3>Probabilidades estimadas</h3>
+          <h3>Estimativas por classe</h3>
           <ProbabilityRow label="Sem readmissão" value={result.probabilities['0']} tone="fill-muted" />
           <ProbabilityRow label="Com readmissão" value={result.probabilities['1']} tone={result.predicted_class === 1 ? 'fill-high' : 'fill-accent'} />
         </div>
         <div className="result-note">
-          <h3>Sugestão do sistema</h3>
+          <h3>Como ler este resultado</h3>
           <p>{result.recommendation}</p>
-          <p className="result-disclaimer">Demonstração acadêmica. O resultado não determina a conduta clínica.</p>
+          <p className="result-disclaimer">O percentual é uma saída de um protótipo acadêmico treinado com dados sintéticos. Não é uma probabilidade clínica validada para uso individual.</p>
         </div>
-        {factors.length > 0 && (
+        {observations.length > 0 && (
           <div className="result-factors">
-            <h3>Dados observados na avaliação</h3>
-            <ul>{factors.map((factor) => <li key={factor}>{factor}</li>)}</ul>
+            <h3>Observações sobre o preenchimento</h3>
+            <p>Estas observações seguem regras da interface. Elas não explicam a decisão do modelo.</p>
+            <ul>{observations.map((observation) => <li key={observation}>{observation}</li>)}</ul>
           </div>
         )}
       </div>

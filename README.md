@@ -1,76 +1,53 @@
-# Hospital Management
+# HospPredict
 
-Aplicação web que utiliza um modelo de machine learning para gerar predições a partir de um formulário. O usuário preenche os campos no frontend, os dados são enviados para a API e o modelo, executado dentro do backend, retorna a predição.
+Protótipo acadêmico do IFCE para demonstrar a classificação de readmissão hospitalar em até 30 dias. O frontend React/Vite coleta **cinco informações fictícias**, envia à API FastAPI e apresenta a saída de um pipeline `ColumnTransformer` + `GaussianNB` salvo em `backend/model/modelo_nb.joblib`.
 
-> Trabalho de faculdade. Projeto em fase de planejamento.
+O resultado é uma demonstração com dados sintéticos do [Hospital Management Data](https://www.kaggle.com/datasets/deeplumiere/hospital-management-data). Não houve validação clínica externa; a estimativa não deve orientar decisões de saúde.
 
-## Visão geral
+## Versão entregue
 
-```
-Usuário → Frontend (React) → POST /predict → Backend (FastAPI + modelo ML) → predição
-```
+| Parte | Estado |
+| --- | --- |
+| Frontend | Formulário de cinco campos, casos fictícios, resultado, impressão e temas claro/escuro |
+| API | `POST /api/v1/predict/readmission-30d`, `GET /health`, `GET /ready` |
+| Modelo | Artefato v2.0 com cinco entradas originais e 11 colunas após pré-processamento |
 
-- **Frontend:** formulário e exibição do resultado.
-- **Backend:** API que carrega o modelo na inicialização e expõe o endpoint de predição.
-- **ML:** notebook de exploração/treino e o modelo exportado.
+As cinco entradas são idade, índice de Charlson, tipo de atendimento, gravidade do quadro e primeira internação. A API converte dois nomes para os usados pelo modelo: `charlson_comorbidity_index` vira `baseline_charlson_comorbidity_index`; `is_first_admission` vira `first_admission_flag` (0/1). A [descrição do contrato atual](CONTRATO.md) traz valores e resposta. Os documentos antigos de 38 variáveis ficam como histórico e **não descrevem a API v2.0**.
 
-## Propostas de predição
+O relatório de [seleção de variáveis](ml/SELECAO_VARIAVEIS.md) registra para o modelo enxuto acurácia de 67,12%, F1 macro de 0,6263 e AUC-ROC de 0,6855 em 2.643 registros de teste. A matriz de confusão, a precisão e o recall desta versão não foram preservados em arquivo de avaliação. Esses números não podem ser recalculados a partir do `.joblib` sem os CSVs originais. A matriz `[[1017, 753], [298, 575]]` e as 83 colunas codificadas pertencem ao notebook executado da versão anterior, com 38 variáveis; não representam o modelo entregue.
 
-Candidatas para o que o modelo pode prever. A escolha final depende do que o dataset permite (ver pendências).
+## Rodar e verificar
 
-| Proposta | Ideia |
-|----------|-------|
-| **Previsão de custos** | Estimar o custo de um atendimento ou tratamento a partir das características do paciente e do procedimento. |
-| **Faltas em consultas** | Prever a probabilidade de o paciente faltar a uma consulta agendada (no-show). |
-| **Detecção de fraudes** | Identificar cobranças ou registros suspeitos, por exemplo valores ou padrões fora do esperado. |
-| **Precisão de demandas** | Prever a demanda de atendimentos, leitos ou recursos em um período, para apoiar o planejamento. |
-
-## Stack
-
-| Camada   | Tecnologia                                  |
-|----------|---------------------------------------------|
-| Frontend | React                                       |
-| Backend  | FastAPI (Python)                            |
-| ML       | Modelo tabular (scikit-learn ou similar)    |
-| Dataset  | [Hospital Management Data (Kaggle)](https://www.kaggle.com/datasets/deeplumiere/hospital-management-data) (~20 MB, tabular) |
-| Deploy   | Frontend no Vercel e backend no Render |
-| Banco    | Não previsto inicialmente; Supabase como opção futura |
-
-## Estrutura do repositório
-
-```
-hospital-management/
-├── frontend/     # Aplicação React (formulário + resultado)
-├── backend/      # API FastAPI
-│   └── model/    # Modelo exportado (.joblib ou .onnx)
-├── ml/           # Notebooks de exploração/treino e dados locais
-└── README.md
+```powershell
+cd backend
+uv sync --locked
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-## Pendências de definição
+Em outro terminal:
 
-- [ ] Explorar o dataset e definir a **variável alvo** da predição, escolhendo entre as [propostas](#propostas-de-predição)
-- [ ] Definir os **campos do formulário** com base nas features do modelo
-- [ ] Escolher o formato de exportação do modelo (`joblib` ou `ONNX`)
-- [ ] Confirmar a licença de uso do dataset
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
 
-## Plano de desenvolvimento
+Abra `http://127.0.0.1:5173/`. A API pode ser consultada sem a interface:
 
-1. **Exploração dos dados** em `ml/` (notebook) e escolha do alvo.
-2. **Treino do modelo baseline**, avaliação e exportação para `backend/model/`.
-3. **Backend:** endpoint `POST /predict` com validação de entrada (Pydantic), modelo carregado uma única vez na inicialização e CORS configurado.
-4. **Frontend:** formulário, chamada à API e exibição do resultado, com a URL da API em variável de ambiente.
-5. **Deploy** do frontend e do backend.
-6. **Opcional:** salvar histórico de predições no Supabase.
+```powershell
+curl.exe -i http://127.0.0.1:8000/health
+curl.exe -i http://127.0.0.1:8000/ready
+```
 
-## Deploy e testes pela web
+`/health` responde se o servidor está em execução e informa `model_loaded`. `/ready` responde HTTP 200 quando o artefato está pronto para prever e HTTP 503 quando ele não carregou. Em produção, substitua `http://127.0.0.1:8000` pela URL HTTPS do serviço no Render. Consulte [DEPLOY.md](DEPLOY.md) para configuração do Vercel e Render.
 
-Veja [DEPLOY.md](DEPLOY.md) para conectar o GitHub ao Render e ao Vercel e validar a versão publicada pelo GitHub Actions.
+## Testes e reprodução
 
-Para desenvolvimento local, veja os guias do [frontend](frontend/README.md) e do [backend](backend/README.md).
+```powershell
+cd frontend
+npm run build
+cd ../backend
+uv run pytest
+```
 
-## Observações
-
-- Os dados do dataset **não devem ser versionados** no Git (adicionar `ml/data/` ao `.gitignore`).
-- Como o contexto é hospitalar, qualquer dado real de pacientes deve ser tratado conforme a LGPD. O projeto usa apenas dados públicos do Kaggle.
-- No plano gratuito do Render, o backend "dorme" após 15 minutos sem uso, e a primeira requisição pode levar de 30 a 60 segundos.
+Os testes incluem uma previsão sintética pelo endpoint com o `.joblib` versionado. Os CSVs de `ml/data/` não estão no repositório; veja [pendências de reprodução](ml/SELECAO_VARIAVEIS.md#pendências-de-reprodução) antes de apresentar novas métricas ou retreinar o modelo.
