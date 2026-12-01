@@ -29,7 +29,7 @@ def test_real_artifact_prediction(monkeypatch, payload):
 
 def test_rejects_artifact_with_other_columns(fake_model_path, tmp_path):
     other = joblib.load(fake_model_path)
-    other.named_steps["preprocessor"].feature_names_in_ = np.array([*ml.MODEL_COLUMNS, "gender"])
+    other.named_steps["pre"].feature_names_in_ = np.array([*ml.MODEL_COLUMNS, "gender"])
     path = tmp_path / "wrong.joblib"
     joblib.dump(other, path)
     with pytest.raises(ValueError, match="Artefato incompatível"):

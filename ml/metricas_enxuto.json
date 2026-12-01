@@ -1,0 +1,42 @@
+{
+  "modelo": {
+    "accuracy": 0.7003405221339387,
+    "balanced_accuracy": 0.6346283029491138,
+    "precision_macro": 0.6545183635815335,
+    "recall_macro": 0.6346283029491138,
+    "f1_macro": 0.640141601488631,
+    "precision_readmissao": 0.5587808417997098,
+    "recall_readmissao": 0.44100801832760594,
+    "auc_roc": 0.7295403213802655,
+    "matriz_confusao": [
+      [
+        1466,
+        304
+      ],
+      [
+        488,
+        385
+      ]
+    ]
+  },
+  "baseline_sempre_0": {
+    "accuracy": 0.6696935300794552,
+    "balanced_accuracy": 0.5,
+    "precision_macro": 0.3348467650397276,
+    "recall_macro": 0.5,
+    "f1_macro": 0.40108769544527534,
+    "precision_readmissao": 0.0,
+    "recall_readmissao": 0.0,
+    "auc_roc": null,
+    "matriz_confusao": [
+      [
+        1770,
+        0
+      ],
+      [
+        873,
+        0
+      ]
+    ]
+  }
+}

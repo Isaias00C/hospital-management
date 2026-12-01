@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     # Origens do frontend permitidas no CORS (separadas por vírgula).
     cors_origins: str = "http://localhost:3000,http://localhost:5173"
     model_path: Path = BASE_DIR / "model" / "modelo_nb.joblib"
-    model_version: str = "2.0"
+    model_version: str = "2.1"
 
     @property
     def cors_origins_list(self) -> list[str]:
