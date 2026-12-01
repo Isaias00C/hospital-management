@@ -1,7 +1,8 @@
 """Fixtures: um pipeline fictício com a mesma estrutura do modelo real.
 
-Replica as 5 colunas do modelo enxuto e o mesmo `ColumnTransformer`, para testar
-a API sem depender do `modelo_nb.joblib`.
+Replica as 5 colunas do modelo enxuto e o mesmo pré-processamento de
+ml/treino_enxuto.py (faixas de idade, Charlson 0..8, tipo x gravidade combinados
+e CategoricalNB), para testar a API sem depender do `modelo_nb.joblib`.
 """
 
 import joblib
@@ -10,47 +11,42 @@ import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 from sklearn.compose import ColumnTransformer
-from sklearn.impute import SimpleImputer
-from sklearn.naive_bayes import GaussianNB
+from sklearn.naive_bayes import CategoricalNB
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import FunctionTransformer, KBinsDiscretizer, OrdinalEncoder
 
 from app.config import settings
 from app.main import app
 
-NUMERIC = ["age", "baseline_charlson_comorbidity_index"]
-
-CATEGORICAL = {
-    "encounter_type": ["Emergency", "Inpatient", "Outpatient"],
-    "disease_severity": ["Mild", "Moderate", "Severe", "Critical"],
-    "first_admission_flag": [0, 1],
-}
+TIPOS = ["Emergency", "Inpatient", "Outpatient"]
+GRAVIDADES = ["Mild", "Moderate", "Severe", "Critical"]
 
 
 def make_fake_pipeline() -> Pipeline:
     rng = np.random.default_rng(42)
     n = 300
-    X = pd.DataFrame({c: rng.normal(50, 10, n) for c in NUMERIC})
-    for col, values in CATEGORICAL.items():
-        X[col] = rng.choice(np.array(values, dtype=object), n)
+    X = pd.DataFrame({
+        "age": rng.integers(0, 91, n),
+        "baseline_charlson_comorbidity_index": rng.integers(0, 9, n),
+        "encounter_type": rng.choice(np.array(TIPOS, dtype=object), n),
+        "disease_severity": rng.choice(np.array(GRAVIDADES, dtype=object), n),
+        "first_admission_flag": rng.integers(0, 2, n),
+    })
     y = rng.integers(0, 2, n)
 
-    pre = ColumnTransformer(
-        [
-            ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), NUMERIC),
-            (
-                "cat",
-                Pipeline([
-                    ("imp", SimpleImputer(strategy="most_frequent")),
-                    ("enc", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
-                ]),
-                list(CATEGORICAL),
-            ),
-        ],
-        remainder="drop",
-        verbose_feature_names_out=False,
-    )  # fmt: skip
-    return Pipeline([("preprocessor", pre), ("classifier", GaussianNB())]).fit(X, y)
+    tipo_x_gravidade = Pipeline([
+        ("codigos", OrdinalEncoder(categories=[TIPOS, GRAVIDADES])),
+        ("combina", FunctionTransformer(np.dot, kw_args={"b": np.array([[4], [1]])})),
+    ])
+    pre = ColumnTransformer([
+        ("idade", KBinsDiscretizer(n_bins=6, encode="ordinal", strategy="quantile"), ["age"]),
+        ("charlson", FunctionTransformer(np.clip, kw_args={"a_min": 0, "a_max": 8}),
+         ["baseline_charlson_comorbidity_index"]),
+        ("tipo_gravidade", tipo_x_gravidade, ["encounter_type", "disease_severity"]),
+        ("primeira", OrdinalEncoder(categories=[[0, 1]]), ["first_admission_flag"]),
+    ])
+    nb = CategoricalNB(min_categories=[6, 9, 12, 2])
+    return Pipeline([("pre", pre), ("nb", nb)]).fit(X, y)
 
 
 @pytest.fixture(scope="session")

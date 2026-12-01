@@ -1,5 +1,10 @@
 # Seleção de variáveis — modelo enxuto (v2.0)
 
+> **Atualização (v2.1):** as mesmas 5 variáveis agora alimentam um `CategoricalNB` com
+> tipo de atendimento × gravidade combinados. Métricas atuais e comparação em
+> [MELHORIA_MODELO.md](MELHORIA_MODELO.md). Com os CSVs disponíveis, a matriz de confusão
+> da v2.0 foi reproduzida: `[[1345, 425], [444, 429]]`.
+
 **Objetivo:** reduzir a quantidade de dados que o usuário precisa informar, sem perder desempenho.
 
 **Resultado:** 38 variáveis → **5**, com desempenho melhor no mesmo conjunto de teste
